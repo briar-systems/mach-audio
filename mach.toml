@@ -54,7 +54,7 @@ link    = [
     "miniaudio-local", "mingw32", "compiler-rt",
     "c", "pthread", "m", "dl", "rt",
     "kernel32", "ucrt-heap", "ucrt-string", "ucrt-stdio",
-    "libSystem", "CoreFoundation", "CoreAudio", "AudioToolbox",
+    "libsystem", "CoreFoundation", "CoreAudio", "AudioToolbox",
 ]
 need    = []
 
@@ -166,7 +166,8 @@ arch   = ["*"]
 abi    = ["*"]
 export = true
 
-[link.libSystem]
+# the logical name matches std's, so a symbol both claim names one provider
+[link.libsystem]
 source = "system"
 name   = "/usr/lib/libSystem.B.dylib"
 symbols = [
