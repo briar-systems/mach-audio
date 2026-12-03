@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-03
+
+### Changed
+- audio builds with mach 7. Its manifests use mach 7 keys, the library is the export surface, linux names libc, and the step scripts read `MACH_TARGET_ARCH` and `MACH_TARGET_SYS`.
+- The audio module is imported by source path (#86).
+- CI and CD run on mach 7.7.0 (#88), replacing the toolkit pipeline with the template CI and CD, which build the vendored miniaudio on each host and never package the test-only `tests` artifact.
+- std is selected by release, `^10.5.0`, and pinned at std 10.5.0, so the release reproduces from its tag.
+
+### Fixed
+- The libSystem link entry is named `libsystem` as std and mach-glfw name it, so a darwin link that also takes `__assert_rtn` from them sees one provider (#89).
+- Library archives are no longer all named `-target`, each overwriting the last.
+
 ## [0.11.0] - 2026-09-30
 
 ### Added
