@@ -6,7 +6,7 @@ decoding — written in pure Mach. Project id is `audio`, so consumers reach
 everything as `audio.*`.
 
 ```mach
-use audio;
+use audio.lib.audio;
 
 # the pure-mach mixing layer works in normalized f32 samples.
 fun master(a: f32, b: f32, trim: f32) f32 {
@@ -28,7 +28,7 @@ That writes this stanza to `mach.toml`:
 ```toml
 [dep.audio]
 git = "https://github.com/briar-systems/mach-audio"
-version = "^0.11.0"
+version = "^0.12.0"
 ```
 
 ## Status
@@ -46,8 +46,8 @@ buffer to it. The effect graph described below remains the roadmap.
 The complete device lifecycle is verified against real Linux hardware: the
 `play` example decodes a WAV, mixes it, opens the default PipeWire-backed
 device, starts its callback thread, drains the source, and closes cleanly. The
-same lifecycle is exercised without hardware on every native CI host through
-miniaudio's explicit null backend. Physical Windows and macOS speaker checks
+same lifecycle is exercised without hardware on each native host by the
+`test/consumer` probe through miniaudio's explicit null backend. Physical Windows and macOS speaker checks
 remain outstanding and are not claimed; see [Targets](#targets) and the
 [device validation checklist](doc/device-validation.md).
 
@@ -96,7 +96,7 @@ The device feeds a consumer-supplied render callback on a separate,
 high-priority OS thread. That callback fills interleaved f32 frames and returns:
 
 ```mach
-use audio;
+use audio.lib.audio;
 
 # runs on the audio thread; pulls the next frames from a borrowed Stream.
 fun render(out: *f32, frames: u32, channels: u32, user: ptr) {
@@ -154,7 +154,8 @@ run`) compiles the vendored translation unit and links it in one pass — there 
 no separate shim build and no `-L` flag. A consumer that pulls mach-audio
 inherits the step and the platform libs automatically and builds the vendored
 object the same way; `mach` cannot compile the C for them. The pure-Mach modules
-never call into the shim. mach-audio requires Mach 6 and std 9.
+never call into the shim. mach-audio requires Mach 7 and follows std's `dev`
+branch until std's Mach 7 release.
 
 [`tools/build-miniaudio.sh`](tools/build-miniaudio.sh) selects only the intended
 backend family plus the null backend used by the lifecycle probe. Linux builds
@@ -186,9 +187,11 @@ The selected backends are:
 ## Targets
 
 The table separates implementation from validation so a cross-build or a
-hosted null-device run is never presented as a physical speaker test.
+hosted null-device run is never presented as a physical speaker test. CI builds
+and runs the unit tests natively on every target before a release. The lifecycle
+probe and the PE and Mach-O inspections (`tools/check-*.sh`) run locally.
 
-| Target | ISA | Device backend | Automated validation | Physical hardware |
+| Target | Arch | Device backend | Automated validation | Physical hardware |
 |---|---|---|---|---|
 | linux | x86_64 | ALSA / PulseAudio / JACK | native build, 25 tests, external lifecycle probe | default PipeWire output opened/started/stopped in debug and release; audible result not independently asserted |
 | linux-arm64 | aarch64 | ALSA / PulseAudio / JACK | native arm64 build, tests, consumer smoke | not yet confirmed |
@@ -214,7 +217,8 @@ current evidence ledger live in
 
 The external fixture is its own root: `mach dep pull test/consumer` realizes a
 flat `dep/` holding a copy of this project and the std it selects, rather than
-sharing the repository's `dep/std` gitlink. Like the root, it declares std by
-range and pins it with its own committed `test/consumer/dep/std` gitlink, so a
-std bump touches both gitlinks and the `ref` tag `demo/play` pins. This makes it exercise the exported native
+sharing the repository's `dep/std` gitlink. Like the root, it declares std on
+`ref = "branch/dev"` and pins it with its own committed `test/consumer/dep/std`
+gitlink, so a std bump touches both gitlinks, and `demo/play` follows the same
+ref. This makes it exercise the exported native
 build and link cascade from an independent consumer graph.
