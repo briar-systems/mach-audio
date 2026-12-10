@@ -25,12 +25,14 @@ use audio.buffer;
 
 # a device render callback: fill out with frame_count interleaved f32 frames of
 # channels samples each, then return. invoked on the audio thread under the
-# real-time contract documented above.
+# real-time contract documented above. the C glue calls it (mad_render_fn), so it
+# takes the platform convention.
 # ---
 # out:         interleaved f32 output, frame_count * channels samples, overwritten
 # frame_count: number of frames requested this call
 # channels:    interleaved channel count (matches the opened Format)
 # user:        the opaque pointer passed to open
+#[convention("platform")]
 pub def RenderFn: fun(*f32, u32, u32, ptr);
 
 # open an f32 playback device into out; 0, a negative ma_result, or MAD_NULL_BACKEND
