@@ -272,10 +272,10 @@ test decode__pcm16_stereo {
     # two stereo frames: {L=0, R=16384}, {L=-32768, R=32767}
     var b: [52]u8;
     var o: usize = write_header(?b[0], FORMAT_PCM, 2, 44100, 16, 8);
-    o = le16(?b[0], o, 0); # L0 = 0.0
-    o = le16(?b[0], o, 16384); # R0 = 0.5
-    o = le16(?b[0], o, 0x8000); # L1 = -1.0
-    o = le16(?b[0], o, 0x7FFF); # R1 ~ +1.0
+    o = le16(?b[0], o, 0);       # L0 = 0.0
+    o = le16(?b[0], o, 16384);   # R0 = 0.5
+    o = le16(?b[0], o, 0x8000);  # L1 = -1.0
+    o = le16(?b[0], o, 0x7FFF);  # R1 ~ +1.0
 
     val decoded: res[buffer.Buffer, DecodeError] = decode(?a, ?b[0], 52);
     if (sel decoded.err) { ret 1; }
@@ -336,8 +336,8 @@ test decode__pcm32_mono {
 
     var b: [52]u8;
     var o: usize = write_header(?b[0], FORMAT_PCM, 1, 44100, 32, 8);
-    o = le32(?b[0], o, 0); # 0.0
-    o = le32(?b[0], o, 0x40000000); # 2^30 -> 0.5
+    o = le32(?b[0], o, 0);           # 0.0
+    o = le32(?b[0], o, 0x40000000);  # 2^30 -> 0.5
 
     val decoded: res[buffer.Buffer, DecodeError] = decode(?a, ?b[0], 52);
     if (sel decoded.err) { ret 1; }
@@ -358,8 +358,8 @@ test decode__float32_stereo {
     # one stereo frame {L=0.5, R=-0.25} written as IEEE float32 bit patterns
     var b: [52]u8;
     var o: usize = write_header(?b[0], FORMAT_IEEE_FLOAT, 2, 44100, 32, 8);
-    o = le32(?b[0], o, 0x3F000000); # 0.5 as IEEE float32 bits
-    o = le32(?b[0], o, 0xBE800000); # -0.25 as IEEE float32 bits
+    o = le32(?b[0], o, 0x3F000000);  # 0.5 as IEEE float32 bits
+    o = le32(?b[0], o, 0xBE800000);  # -0.25 as IEEE float32 bits
 
     val decoded: res[buffer.Buffer, DecodeError] = decode(?a, ?b[0], 52);
     if (sel decoded.err) { ret 1; }
@@ -383,7 +383,7 @@ test decode__skips_unknown_chunks {
     var o: usize = 0;
     o = tag4(?b[0], o, 'R', 'I', 'F', 'F');
     val size_off: usize = o;
-    o = le32(?b[0], o, 0); # patched below
+    o = le32(?b[0], o, 0);  # patched below
     o = tag4(?b[0], o, 'W', 'A', 'V', 'E');
 
     o = tag4(?b[0], o, 'L', 'I', 'S', 'T');
@@ -395,7 +395,7 @@ test decode__skips_unknown_chunks {
     b[o] = 0xAB;
     o    = o + 1;
     b[o] = 0x00;
-    o    = o + 1; # pad byte for odd size
+    o    = o + 1;  # pad byte for odd size
 
     o = tag4(?b[0], o, 'f', 'm', 't', ' ');
     o = le32(?b[0], o, 16);
@@ -408,8 +408,8 @@ test decode__skips_unknown_chunks {
 
     o = tag4(?b[0], o, 'd', 'a', 't', 'a');
     o = le32(?b[0], o, 4);
-    o = le16(?b[0], o, 16384); # 0.5
-    o = le16(?b[0], o, 0x8000); # -1.0
+    o = le16(?b[0], o, 16384);   # 0.5
+    o = le16(?b[0], o, 0x8000);  # -1.0
 
     le32(?b[0], size_off, (o::u32) - 8);
 
@@ -440,15 +440,15 @@ test decode__extensible_resolves_to_pcm {
     o = tag4(?b[0], o, 'f', 'm', 't', ' ');
     o = le32(?b[0], o, 40);
     o = le16(?b[0], o, FORMAT_EXTENSIBLE);
-    o = le16(?b[0], o, 1); # channels
+    o = le16(?b[0], o, 1);  # channels
     o = le32(?b[0], o, 44100);
     o = le32(?b[0], o, 88200);
-    o = le16(?b[0], o, 2); # block align
-    o = le16(?b[0], o, 16); # bits
-    o = le16(?b[0], o, 22); # cbSize
-    o = le16(?b[0], o, 16); # valid bits
-    o = le32(?b[0], o, 0x4); # channel mask
-    o = le16(?b[0], o, FORMAT_PCM); # SubFormat tag
+    o = le16(?b[0], o, 2);           # block align
+    o = le16(?b[0], o, 16);          # bits
+    o = le16(?b[0], o, 22);          # cbSize
+    o = le16(?b[0], o, 16);          # valid bits
+    o = le32(?b[0], o, 0x4);         # channel mask
+    o = le16(?b[0], o, FORMAT_PCM);  # SubFormat tag
     o = le16(?b[0], o, 0);
     o = le32(?b[0], o, 0);
     o = le32(?b[0], o, 0);
@@ -456,7 +456,7 @@ test decode__extensible_resolves_to_pcm {
 
     o = tag4(?b[0], o, 'd', 'a', 't', 'a');
     o = le32(?b[0], o, 2);
-    o = le16(?b[0], o, 16384); # 0.5
+    o = le16(?b[0], o, 16384);  # 0.5
 
     le32(?b[0], size_off, (o::u32) - 8);
 
