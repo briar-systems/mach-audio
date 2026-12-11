@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-11
+
+### Changed
+- **Breaking: requires mach 8 and builds against std 10.9.0** (briar-systems/mach#5311). `[project].mach` moves from `^7` to `^8` in the library, `test/consumer` and `demo/play`, and every std pin lives in its `mach.toml` as `pin`, where the root and `test/consumer` had gitlinks. `.gitmodules` is gone and every project's `dep/` is ignored, so `mach dep pull <project>` realizes it.
+- **Breaking: `device.RenderFn` is called by the platform's C convention.** mach 8 calls a function type with no `#[convention]` by mach's own convention, which the miniaudio shim cannot call, so `RenderFn` is marked `#[convention("platform")]`. A mach function named where one is expected is converted to it, so a render callback passed by name needs no change. One stored in a `fun(...)` of the consumer's own must use `RenderFn`.
+
 ## [0.12.0] - 2026-12-03
 
 ### Changed

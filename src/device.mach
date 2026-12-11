@@ -31,6 +31,7 @@ use audio.buffer;
 # frame_count: number of frames requested this call
 # channels:    interleaved channel count (matches the opened Format)
 # user:        the opaque pointer passed to open
+#[convention("platform")]
 pub def RenderFn: fun(*f32, u32, u32, ptr);
 
 # open an f32 playback device into out; 0, a negative ma_result, or MAD_NULL_BACKEND
