@@ -28,7 +28,7 @@ That writes this stanza to `mach.toml`:
 ```toml
 [dep.audio]
 git = "https://github.com/briar-systems/mach-audio"
-version = "^0.12.0"
+version = "^0.13.0"
 ```
 
 ## Status
@@ -154,7 +154,7 @@ run`) compiles the vendored translation unit and links it in one pass — there 
 no separate shim build and no `-L` flag. A consumer that pulls mach-audio
 inherits the step and the platform libs automatically and builds the vendored
 object the same way; `mach` cannot compile the C for them. The pure-Mach modules
-never call into the shim. mach-audio requires Mach 7 and std 10.
+never call into the shim. mach-audio requires Mach 8 and std 10.
 
 [`tools/build-miniaudio.sh`](tools/build-miniaudio.sh) selects only the intended
 backend family plus the null backend used by the lifecycle probe. Linux builds
@@ -216,8 +216,8 @@ current evidence ledger live in
 
 The external fixture is its own root: `mach dep pull test/consumer` realizes a
 flat `dep/` holding a copy of this project and the std it selects, rather than
-sharing the repository's `dep/std` gitlink. Like the root, it declares std by
-release version and pins it with its own committed `test/consumer/dep/std`
-gitlink, so a std bump touches both gitlinks, and `demo/play` declares the same
+sharing the repository's `dep/std`. Like the root, it declares std by release
+version and pins it with its own `pin` in `test/consumer/mach.toml`, so a std
+bump touches both manifests, and `demo/play` declares and pins the same
 version. This makes it exercise the exported native
 build and link cascade from an independent consumer graph.
