@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-22
+
+### Fixed
+
+- A windows program that links audio failed to link with std 11, since the bundled mingw runtime needs `EnterCriticalSection`, `LeaveCriticalSection`, `InitializeCriticalSection`, `DeleteCriticalSection` and `TlsGetValue`, which std 10 happened to import. The `kernel32` link entry names them now. 0.14.0 was tagged and never published.
+
 ## [0.14.0] - 2026-12-22
 
 ### Changed

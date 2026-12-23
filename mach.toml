@@ -1,6 +1,6 @@
 [project]
 id      = "audio"
-version = "0.14.0"
+version = "0.14.1"
 mach    = "^8"
 src     = "src"
 work    = "out/{target.name}/{profile.name}"
@@ -129,10 +129,12 @@ source = "system"
 name   = "kernel32.dll"
 symbols = [
     "CloseHandle", "CreateEventA", "CreateSemaphoreA", "CreateThread",
-    "FreeLibrary", "GetLastError", "GetProcAddress", "LoadLibraryA",
-    "QueryPerformanceCounter", "QueryPerformanceFrequency",
-    "ReleaseSemaphore", "ResetEvent", "SetEvent", "SetThreadPriority",
-    "Sleep", "WaitForSingleObject", "WideCharToMultiByte",
+    "DeleteCriticalSection", "EnterCriticalSection", "FreeLibrary",
+    "GetLastError", "GetProcAddress", "InitializeCriticalSection",
+    "LeaveCriticalSection", "LoadLibraryA", "QueryPerformanceCounter",
+    "QueryPerformanceFrequency", "ReleaseSemaphore", "ResetEvent", "SetEvent",
+    "SetThreadPriority", "Sleep", "TlsGetValue", "WaitForSingleObject",
+    "WideCharToMultiByte",
 ]
 sys    = ["windows"]
 arch   = ["*"]
